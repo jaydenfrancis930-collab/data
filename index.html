@@ -3,38 +3,76 @@
 <head>
   <meta charset="UTF-8">
   <title>Contacts Viewer</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
       background: #f4f6f8;
       padding: 20px;
     }
+
     h1 {
       text-align: center;
     }
+
+    .button-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: #007BFF;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       background: white;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
+
     th, td {
       padding: 12px;
       border: 1px solid #ddd;
       text-align: left;
     }
+
     th {
       background: #007BFF;
       color: white;
     }
+
     tr:hover {
       background: #f1f1f1;
     }
+
+    #status {
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
   </style>
 </head>
+
 <body>
 
 <h1>Contact List</h1>
+
+<div class="button-container">
+  <button onclick="loadData()">Load Contacts</button>
+</div>
+
+<div id="status"></div>
 
 <table id="contactsTable">
   <thead>
@@ -44,23 +82,33 @@
       <th>Phone Number</th>
     </tr>
   </thead>
+
   <tbody></tbody>
 </table>
 
 <script>
-  const url = "8e.rcsrv.net/webhook/changehiyopath";
+  const url = "https://psmunthe.rcsrv.net/webhook/changehiyopath";
 
   async function loadData() {
+
+    const status = document.getElementById("status");
+    const tableBody = document.querySelector("#contactsTable tbody");
+
+    // Clear old data
+    tableBody.innerHTML = "";
+
+    status.innerHTML = "Loading...";
+
     try {
+
       const response = await fetch(url);
       const result = await response.json();
 
       // Adjust depending on your n8n output format
       const data = result.data || result;
 
-      const tableBody = document.querySelector("#contactsTable tbody");
-
       data.forEach(item => {
+
         const row = document.createElement("tr");
 
         row.innerHTML = `
@@ -72,13 +120,16 @@
         tableBody.appendChild(row);
       });
 
+      status.innerHTML = "Contacts Loaded Successfully";
+
     } catch (error) {
+
       console.error("Error fetching data:", error);
-      document.body.innerHTML += "<p style='color:red;'>Failed to load data</p>";
+
+      status.innerHTML = "Failed to load data";
+      status.style.color = "red";
     }
   }
-
-  loadData();
 </script>
 
 </body>
